@@ -143,3 +143,18 @@ export function dayTargets(base: Targets, dayKcal: number): Targets {
   const kcal = Math.round(dayKcal);
   return { ...base, kcal, carbG: Math.max(0, Math.round(base.carbG + (kcal - base.kcal) / 4)) };
 }
+
+/** Trend value on a date; null before the first weigh-in or > maxGap days after the last. */
+export function trendAt(trend: WeighIn[], date: string, maxGapDays = 3): number | null {
+  let v: WeighIn | null = null;
+  for (const p of trend) { if (p.date <= date) v = p; else break; }
+  if (!v) return null;
+  const gap = (isoToUtc(date) - isoToUtc(v.date)) / 86400000;
+  return gap > maxGapDays ? null : v.kg;
+}
+
+/** Coach adjustments need a week of new data before another one. */
+export function canApplyAdjust(lastUpdated: string | undefined, today: string): boolean {
+  if (!lastUpdated) return true;
+  return (isoToUtc(today) - isoToUtc(lastUpdated)) / 86400000 >= 7;
+}

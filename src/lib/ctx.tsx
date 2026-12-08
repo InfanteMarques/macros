@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Tab } from '../components/TabBar';
 import type { Meal } from '../data/db';
-import { todayISO } from './format';
+import { rolloverDate, todayISO } from './format';
 import { mealForHour } from '../domain/suggest';
 
 interface Ctx {
@@ -32,6 +32,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [logMode, setLogMode] = useState<LogMode>('escrever');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const timer = useRef<number>();
+  const lastToday = useRef(todayISO());
+  useEffect(() => {
+    const onWake = () => {
+      const now = todayISO();
+      setDate((d) => rolloverDate(d, lastToday.current, now));
+      if (lastToday.current !== now) setMeal(mealForHour(new Date().getHours()));
+      lastToday.current = now;
+    };
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', onWake);
+    return () => { document.removeEventListener('visibilitychange', onWake); window.removeEventListener('focus', onWake); };
+  }, []);
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
     window.clearTimeout(timer.current);

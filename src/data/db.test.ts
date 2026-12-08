@@ -40,6 +40,7 @@ describe('entries', () => {
 
 describe('backup', () => {
   it('export then import round-trips', async () => {
+    await db.profile.put({ id: 'me', sex: 'm', age: 30, heightCm: 180, weightKg: 80, activity: 'leve', lossRatePct: 0.6, createdAt: 1 });
     await addEntries('2026-12-07', 'pa', [item('Aveia', 300)]);
     await setWeight('2026-12-07', 82);
     const json = await exportBackup();

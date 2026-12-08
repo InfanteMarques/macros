@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, setWaist, setWeight, type StoredProfile } from '../data/db';
 import { kcalByDate, useDay } from '../data/hooks';
-import { adaptiveTdee, trendWeights, floorKcal } from '../domain/coach';
+import { adaptiveTdee, trendWeights, floorKcal, trendAt as trendOn, canApplyAdjust } from '../domain/coach';
 import { weeklyVerdict } from '../domain/weekly';
 import { weekStart } from '../domain/suggest';
 import { LineChart } from '../components/LineChart';
@@ -26,12 +26,13 @@ export function Progress({ profile }: { profile: StoredProfile }) {
   const [budgetVal, setBudgetVal] = useState<number | null>(null);
 
   const trend = useMemo(() => trendWeights(weights), [weights]);
-  const trendAt = (d: string) => { let v: number | null = null; for (const p of trend) { if (p.date <= d) v = p.kg; else break; } return v; };
+  const trendAt = (d: string) => trendOn(trend, d);
   const kcalDay = useMemo(() => kcalByDate(entries), [entries]);
   const protDay = useMemo(() => { const o: Record<string, number> = {}; for (const e of entries) o[e.date] = (o[e.date] ?? 0) + e.p; return o; }, [entries]);
 
   if (!day) return null;
   const plan = day.plan;
+  const adjustable = canApplyAdjust(profile.tdeeUpdatedAt, today);
   const latestTrend = trend.length ? trend[trend.length - 1].kg : profile.weightKg;
   const firstW = weights[0]?.kg ?? profile.weightKg;
   const lastWaist = waist[waist.length - 1];
@@ -107,7 +108,7 @@ export function Progress({ profile }: { profile: StoredProfile }) {
       </div>
       {waist.length > 1 && <div className="card" style={{ marginTop: 10 }}><LineChart raw={waist.map((w) => ({ date: w.date, v: w.cm }))} unit="cm" height={80} /></div>}
 
-      {adaptive !== null && Math.abs(adaptive - plan.tdee) >= 75 && (
+      {adjustable && adaptive !== null && Math.abs(adaptive - plan.tdee) >= 75 && (
         <div className="coach" style={{ marginTop: 12 }}>
           <div className="who">Gasto real calculado</div>
           <p>Com base nas últimas semanas de registos e na tendência do peso, o teu gasto real é ~<b className="num">{fmtInt(adaptive)} kcal</b> (a app estava a usar {fmtInt(plan.tdee)}).</p>
@@ -138,7 +139,8 @@ export function Progress({ profile }: { profile: StoredProfile }) {
             );
           })}
         </div>
-        {verdict.adjustKcal !== 0 && (
+        {verdict.adjustKcal !== 0 && !adjustable && <p className="dim" style={{ fontSize: 12, marginTop: 10 }}>Meta ajustada recentemente — espera uma semana de dados antes de mexer outra vez.</p>}
+        {verdict.adjustKcal !== 0 && adjustable && (
           <button className="btn small" style={{ marginTop: 12 }} onClick={async () => {
             await db.profile.update('me', { tdeeOverride: Math.round(plan.tdee + verdict.adjustKcal), tdeeUpdatedAt: today });
             toast(`Meta ajustada ${verdict.adjustKcal > 0 ? '+' : ''}${verdict.adjustKcal} kcal`);

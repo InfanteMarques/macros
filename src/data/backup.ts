@@ -8,6 +8,25 @@ export async function exportBackup(): Promise<string> {
   return JSON.stringify({ app: 'macros', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), tables });
 }
 
+type Row = Record<string, unknown>;
+const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+const isStr = (v: unknown) => typeof v === 'string' && v.length > 0;
+const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const macros = (r: Row) => isStr(r.name) && ['kcal', 'p', 'c', 'f'].every((k) => isNum(r[k]));
+const items = (v: unknown) => Array.isArray(v) && v.every((i) => i && typeof i === 'object' && macros(i as Row));
+
+const VALIDATORS: Record<TableName, (r: Row) => boolean> = {
+  profile: (r) => r.id === 'me' && (r.sex === 'm' || r.sex === 'f') && ['age', 'heightCm', 'weightKg', 'lossRatePct'].every((k) => isNum(r[k])) && isStr(r.activity),
+  entries: (r) => isStr(r.id) && isDate(r.date) && isStr(r.meal) && macros(r),
+  favorites: (r) => isStr(r.id) && isStr(r.name) && items(r.items),
+  recipes: (r) => isStr(r.id) && isStr(r.name) && items(r.items) && isNum(r.servings),
+  customFoods: (r) => isStr(r.id) && isStr(r.name) && !!r.per100 && typeof r.per100 === 'object' && isNum(r.defaultG),
+  weights: (r) => isDate(r.date) && isNum(r.kg),
+  waist: (r) => isDate(r.date) && isNum(r.cm),
+  steps: (r) => isDate(r.date) && isNum(r.steps),
+  budgets: (r) => isDate(r.weekStart) && !!r.dayKcal && typeof r.dayKcal === 'object',
+};
+
 type Result = { ok: true } | { ok: false; error: string };
 
 export async function importBackup(json: string): Promise<Result> {
@@ -23,13 +42,19 @@ export async function importBackup(json: string): Promise<Result> {
   if (!d.tables || typeof d.tables !== 'object') return { ok: false, error: 'Backup incompleto.' };
   for (const [k, v] of Object.entries(d.tables)) {
     if (!(TABLES as readonly string[]).includes(k)) return { ok: false, error: `Tabela desconhecida: ${k}` };
-    if (!Array.isArray(v) || v.some((row) => !row || typeof row !== 'object')) return { ok: false, error: `Dados inválidos em ${k}.` };
   }
+  for (const t of TABLES) {
+    const rows = d.tables[t];
+    if (!Array.isArray(rows)) return { ok: false, error: 'Backup incompleto.' };
+    const check = VALIDATORS[t];
+    if (rows.some((r) => !r || typeof r !== 'object' || !check(r as Row))) return { ok: false, error: `Dados inválidos em ${t}.` };
+  }
+  if ((d.tables.profile as unknown[]).length !== 1) return { ok: false, error: 'Backup sem perfil.' };
   try {
     await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
       for (const t of TABLES) {
         await db.table(t).clear();
-        const rows = (d.tables![t as TableName] as unknown[] | undefined) ?? [];
+        const rows = d.tables![t] as unknown[];
         if (rows.length) await db.table(t).bulkAdd(rows);
       }
     });

@@ -9,6 +9,7 @@ import { CustomFoodForm, FoodEditor, FoodSearch } from '../components/FoodEditor
 import { QuickMacros } from '../components/QuickMacros';
 import { Scanner } from '../components/Scanner';
 import { useApp, type LogMode } from '../lib/ctx';
+import { reconcileEdits, unmatchedWarning } from '../domain/logdraft';
 import { addDays, fmtDayLabel, fmtInt, todayISO } from '../lib/format';
 
 type Edit = { food: Food | null; grams: number };
@@ -25,8 +26,8 @@ export function Log(_: { profile: StoredProfile }) {
   const [scanState, setScanState] = useState<'scan' | 'loading'>('scan');
 
   const parsed = useMemo(() => parseLine(draft, foods), [draft, foods]);
-  const items = parsed.map((p, i) => {
-    const key = `${i}|${p.raw}`;
+  const items = parsed.map((p) => {
+    const key = p.raw;
     const e = edits[key];
     const food = e ? e.food : p.food;
     const grams = e ? e.grams : p.grams;
@@ -80,7 +81,7 @@ export function Log(_: { profile: StoredProfile }) {
 
       {logMode === 'escrever' && (
         <>
-          <textarea className="input" style={{ borderColor: draft ? 'var(--acc)' : undefined }} autoFocus value={draft} onChange={(e) => { setDraft(e.target.value); setEdits({}); }}
+          <textarea className="input" style={{ borderColor: draft ? 'var(--acc)' : undefined }} autoFocus value={draft} onChange={(e) => { const v = e.target.value; setDraft(v); setEdits((cur) => reconcileEdits(cur, parseLine(v, foods).map((x) => x.raw))); }}
             placeholder={'ex. 200g frango, 150g arroz, brócolos, 1 c. sopa azeite'} />
           {items.length === 0 && (
             <div className="mut" style={{ fontSize: 13, lineHeight: 1.6, marginTop: 12 }}>
@@ -110,6 +111,8 @@ export function Log(_: { profile: StoredProfile }) {
                 <span><b>{fmtInt(total.kcal)} kcal</b> <span className="mut">· {fmtInt(total.p)}P · {fmtInt(total.c)}H · {fmtInt(total.f)}G</span></span>
               </div>
               <button className="btn" style={{ marginTop: 14 }} disabled={!matched.length} onClick={async () => {
+                const warn = unmatchedWarning(items.map((x) => ({ raw: x.p.raw, matched: !!x.food })));
+                if (warn && !confirm(warn)) return;
                 await addEntries(date, meal, toItems());
                 finish(`Adicionado ao ${MEAL_LABEL[meal].toLowerCase()}`);
               }}>Adicionar ao {MEAL_LABEL[meal].toLowerCase()}</button>

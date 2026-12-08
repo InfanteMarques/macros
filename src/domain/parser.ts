@@ -109,7 +109,7 @@ const UNIT_DEFAULT_G: Record<string, number> = {
 const WORD_QTY: Record<string, number> = { meia: 0.5, meio: 0.5, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, 'três': 3, quatro: 4, cinco: 5 };
 
 const UNIT_WORDS = 'kg|kilos?|quilos?|g|gr|grs|gramas?|ml|mls|mililitros?|cl|l|lt|litros?|c\\.? ?sopa|colher(?:es)? de sopa|c\\.? ?ch[aá]|colher(?:es)? de ch[aá]|colher(?:es)?|colherzinhas?|cs|cc|ch[aá]venas?|x[ií]caras?|tigelas?|ta[cç]as?|fatias?|un|unid|unidades?|latas?|copos?|scoops?|doseadores?|medidas?|por[cç](?:ão|ao|ões|oes)|doses?|pratos?|pacotes?|dentes?|quadrados?|bolas?|pe[cç]as?|garrafas?|fios?';
-const NUM = '(\\d+(?:[.,]\\d+)?|\\d+\\/\\d+|meia|meio|uma|um|duas|dois|tr[eê]s|quatro|cinco)';
+const NUM = '(\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|meia|meio|uma|um|duas|dois|tr[eê]s|quatro|cinco)';
 const LEAD = new RegExp(`^${NUM}\\s*(?:(${UNIT_WORDS})\\b\\.?)?\\s*(?:de\\s+)?(.*)$`, 'i');
 const TRAIL = new RegExp(`^(.*?)\\s+${NUM}\\s*(?:(${UNIT_WORDS})\\b\\.?)?$`, 'i');
 

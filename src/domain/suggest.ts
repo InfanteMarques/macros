@@ -151,7 +151,7 @@ export function weekDays(start: string): string[] {
 
 /**
  * Daily kcal targets for a week. Past days count what was logged (or the even share
- * if nothing was logged); override days are fixed; the rest share what remains, never below the floor.
+ * if nothing or under half of it was logged — likely incomplete); override days are fixed; the rest share what remains, never below the floor.
  */
 export function weeklyBudget(
   weekTarget: number, days: string[], logged: Record<string, number>, overrides: Record<string, number>, today: string, floor: number,
@@ -161,7 +161,7 @@ export function weeklyBudget(
   let remaining = weekTarget;
   const open: string[] = [];
   for (const d of days) {
-    if (d < today) { out[d] = logged[d] ?? even; remaining -= out[d]; }
+    if (d < today) { const l = logged[d]; out[d] = l !== undefined && l >= even * 0.5 ? l : even; remaining -= out[d]; }
     else if (overrides[d] !== undefined) { out[d] = overrides[d]; remaining -= overrides[d]; }
     else open.push(d);
   }

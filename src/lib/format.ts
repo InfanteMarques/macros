@@ -51,3 +51,8 @@ export function fmtShortDate(iso: string): string {
   const [, m, d] = iso.split('-').map(Number);
   return `${d} ${MON[m - 1]}`;
 }
+
+/** When the app resumes on a new day, a selection of the old "today" follows to the new one. */
+export function rolloverDate(selected: string, prevToday: string, nowToday: string): string {
+  return selected === prevToday && prevToday !== nowToday ? nowToday : selected;
+}

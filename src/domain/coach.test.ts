@@ -75,3 +75,15 @@ describe('adaptiveTdee', () => {
     expect(adaptiveTdee(mk(21, (i) => (i % 3 === 0 ? null : 2000)), 15)).toBeNull();
   });
 });
+
+import { dayTargets } from './coach';
+describe('dayTargets', () => {
+  const base = { kcal: 2000, proteinG: 170, fatG: 60, carbG: 195, floored: false, belowBmr: false };
+  it('extra kcal go to carbs, protein and fat fixed', () => {
+    const t = dayTargets(base, 2400);
+    expect(t).toMatchObject({ kcal: 2400, proteinG: 170, fatG: 60, carbG: 295 });
+  });
+  it('fewer kcal take from carbs, never below 0', () => {
+    expect(dayTargets(base, 1000).carbG).toBe(0);
+  });
+});

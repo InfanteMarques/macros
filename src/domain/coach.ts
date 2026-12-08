@@ -137,3 +137,9 @@ export function adaptiveTdee(days: AdaptiveDay[], weighIns: number): number | nu
 export function stepsRecommendation(avg7: number): number {
   return Math.min(10000, Math.round((avg7 + 1000) / 500) * 500);
 }
+
+/** Adapt a base target to a day's kcal (weekly budget): the difference goes to carbs. */
+export function dayTargets(base: Targets, dayKcal: number): Targets {
+  const kcal = Math.round(dayKcal);
+  return { ...base, kcal, carbG: Math.max(0, Math.round(base.carbG + (kcal - base.kcal) / 4)) };
+}

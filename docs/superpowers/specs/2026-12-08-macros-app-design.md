@@ -34,6 +34,15 @@ sugere macros e atividade a partir dos dados do utilizador e ajusta-se com o tem
   - Explicações curtas do "porquê" de cada número (tom de especialista, linguagem simples).
 - Ecrã de hoje com anel de calorias e barras P/H/G; histórico e gráfico de peso.
 - Exportar/importar backup (JSON).
+- Extras aprovados pelo utilizador para a v1:
+  - Copiar refeição ou dia inteiro (ex. "copiar almoço de ontem").
+  - Sugestões pela hora: no registo, mostrar primeiro o que o utilizador costuma comer àquela hora/refeição.
+  - Receitas em lote: registar a receita inteira (ingredientes) e o nº de doses; depois registar "1 dose".
+  - Registo rápido de macros (kcal + P/H/G opcionais) sem alimento.
+  - "O que como agora?": dado o que falta (kcal/P/H/G), sugerir alimentos/favoritas que fecham os números, priorizando proteína.
+  - Orçamento semanal flexível: meta semanal; o utilizador pode redistribuir calorias entre dias (ex. mais ao sábado), proteína mantém-se diária.
+  - Medida da cintura (registo + gráfico); o coach considera peso e cintura juntos.
+  - Resumo semanal visual: média kcal/proteína, tendência de peso e cintura, aderência, frase do coach.
 - Funciona offline.
 
 ## Não-objetivos
@@ -41,7 +50,8 @@ sugere macros e atividade a partir dos dados do utilizador e ajusta-se com o tem
 - Contas de utilizador, sincronização na cloud, redes sociais.
 - Integração automática com Mi Band / Apple Health (impossível sem app nativa).
 - IA paga para interpretar texto ou fotos.
-- Planos de refeição gerados, receitas complexas (pode vir depois).
+- Planos de refeição gerados (pode vir depois).
+- Notificações/lembretes (exigiriam servidor de push).
 
 ## Anti-objetivos (falharia mesmo que funcionasse)
 
@@ -56,7 +66,7 @@ sugere macros e atividade a partir dos dados do utilizador e ajusta-se com o tem
   - iOS Safari não tem `BarcodeDetector` → usar biblioteca JS (ex. `@zxing/browser`).
   - PWAs no ecrã principal não são sujeitas ao limite de 7 dias de armazenamento, mas pedir
     `navigator.storage.persist()` e oferecer backup.
-- Alojamento gratuito no **GitHub Pages** (utilizador tem conta).
+- Alojamento gratuito no **GitHub Pages**, repositório `macros` (utilizador tem conta).
 - Língua da interface: **português de Portugal**. Unidades métricas.
 - Dados só no dispositivo.
 
@@ -78,8 +88,8 @@ sugere macros e atividade a partir dos dados do utilizador e ajusta-se com o tem
 
 - Stack: Vite + React + TypeScript, IndexedDB (via `idb` ou Dexie), `vite-plugin-pwa`, gráficos leves em SVG próprios.
 - Visual premium: modo escuro por omissão, preto profundo com um acento (ex. verde-lima/esmeralda),
-  tipografia Inter/SF, números grandes com tabular-nums, cartões com cantos 20px, micro-animações nos anéis,
-  feedback háptico onde existir. Respeitar safe areas do iPhone.
+  tipografia Inter/SF, números grandes com tabular-nums, cartões com cantos 20px, micro-animações nos anéis.
+  (Sem vibração: o Safari iOS não suporta a Vibration API.) Respeitar safe areas do iPhone.
 - Base de alimentos embutida: ~300–400 alimentos comuns em PT (valores por 100 g, de tabelas INSA/USDA),
   com sinónimos e medidas caseiras (colher de sopa, unidade, fatia). Fallback de pesquisa à Open Food Facts quando online.
 - Parser de escrita rápida: separa por vírgula/“e”/linha; reconhece quantidade + unidade (g, ml, un, c. sopa, c. chá, fatia, chávena);

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macros — maquete</title>
+<style>
+  :root{
+    --bg:#050506; --card:#111114; --card2:#18181c; --line:#232328;
+    --txt:#f4f4f5; --mut:#8b8b94; --dim:#55555d;
+    --acc:#b6f24a; --p:#5ee0a0; --c:#f5b94a; --f:#f06a8a; --blue:#6aa8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#1a1f12 0%,#0b0b0d 45%,#070708 100%);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;min-height:100vh;padding:48px 24px 80px}
+  h1{text-align:center;font-weight:600;letter-spacing:-.02em;font-size:28px}
+  .sub{text-align:center;color:var(--mut);margin:8px 0 40px;font-size:15px}
+  .row{display:flex;flex-wrap:wrap;gap:40px;justify-content:center}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .label{color:var(--mut);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  .phone{width:340px;height:720px;border-radius:52px;background:var(--bg);position:relative;overflow:hidden;
+    box-shadow:0 0 0 10px #1b1b1f,0 0 0 11px #2c2c31,0 40px 80px rgba(0,0,0,.6)}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:30px;background:#000;border-radius:20px;z-index:5}
+  .status{display:flex;justify-content:space-between;padding:16px 30px 0;font-size:14px;font-weight:600;height:46px}
+  .screen{padding:10px 18px 0;height:calc(100% - 46px - 82px);overflow:hidden}
+  .num{font-variant-numeric:tabular-nums}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 16px}
+  .hdr h2{font-size:30px;font-weight:700;letter-spacing:-.03em}
+  .hdr span{color:var(--mut);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+  .ringwrap{display:flex;align-items:center;gap:16px}
+  .ring{position:relative;width:132px;height:132px;flex:none}
+  .ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .big{font-size:30px;font-weight:700;letter-spacing:-.03em}
+  .ring .sm{font-size:11px;color:var(--mut)}
+  .macros{flex:1;display:flex;flex-direction:column;gap:12px}
+  .m .t{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:5px}
+  .m .t b{color:var(--txt);font-weight:600}
+  .bar{height:7px;border-radius:9px;background:#222227;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:9px}
+  .input{margin:14px 0;display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid #2a2a30;border-radius:18px;padding:13px 14px;color:var(--dim);font-size:14px}
+  .input .plus{margin-left:auto;width:30px;height:30px;border-radius:10px;background:var(--acc);color:#0b0b0b;display:flex;align-items:center;justify-content:center;font-weight:800}
+  .sec{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px}
+  .chips{display:flex;gap:8px;overflow:hidden}
+  .chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:13px}
+  .chip small{display:block;color:var(--mut);font-size:11px;margin-top:3px}
+  .meal{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .meal:last-child{border:0}
+  .meal small{color:var(--mut);font-size:12px;display:block;margin-top:2px}
+  .meal .k{color:var(--mut);font-size:13px}
+  .tabs{position:absolute;bottom:0;left:0;right:0;height:82px;background:rgba(10,10,12,.9);backdrop-filter:blur(20px);border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding-top:12px;font-size:10px;color:var(--dim)}
+  .tabs div{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .tabs .on{color:var(--acc)}
+  .ico{width:22px;height:22px;border-radius:7px;border:2px solid currentColor}
+  .typed{background:var(--card2);border:1px solid var(--acc);border-radius:18px;padding:14px;font-size:15px;line-height:1.5;color:var(--txt)}
+  .caret{display:inline-block;width:2px;height:17px;background:var(--acc);vertical-align:-3px;animation:b 1s steps(1) infinite}
+  @keyframes b{50%{opacity:0}}
+  .seg{display:flex;background:var(--card);border-radius:12px;padding:3px;margin-bottom:12px;font-size:12px}
+  .seg div{flex:1;text-align:center;padding:7px 0;border-radius:9px;color:var(--mut)}
+  .seg .on{background:#26262c;color:var(--txt)}
+  .parsed{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .parsed small{color:var(--mut);font-size:11px}
+  .dots{display:flex;gap:4px;font-size:11px;color:var(--mut)}
+  .dots span b{font-weight:600}
+  .btn{margin-top:14px;background:var(--acc);color:#0b0b0b;border-radius:16px;padding:15px;text-align:center;font-weight:700;font-size:15px}
+  .tot{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--mut)}
+  .tot b{color:var(--txt)}
+  .coach{background:linear-gradient(135deg,#1a2410,#121214 60%);border:1px solid #2c3a1a;border-radius:22px;padding:16px}
+  .coach .who{font-size:11px;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+  .coach p{font-size:14px;line-height:1.45;color:#d8d8dc}
+  .sug{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:8px;font-size:14px}
+  .sug small{color:var(--mut);font-size:11px;display:block;margin-top:2px}
+  .sug .add{width:28px;height:28px;border-radius:9px;background:#22222a;color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+  .stat .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+  .stat .l{font-size:11px;color:var(--mut)}
+  .stat .d{font-size:11px;color:var(--p);margin-top:2px}
+  .week{display:flex;justify-content:space-between;align-items:flex-end;height:70px;margin-top:10px}
+  .week div{width:28px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--mut)}
+  .week i{display:block;width:100%;border-radius:7px;background:#2a2a30}
+  .note{max-width:760px;margin:48px auto 0;color:var(--mut);font-size:14px;line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+<h1>Macros</h1>
+<p class="sub">Maquete visual: ainda não é a app final</p>
+
+<div class="row">
+
+<!-- HOJE -->
+<div class="wrap"><div class="label">1 · Hoje</div>
+<div class="phone"><div class="island"></div>
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="screen">
+  <div class="hdr"><h2>Hoje</h2><span>ter, 8 dez</span></div>
+  <div class="card ringwrap">
+    <div class="ring">
+      <svg viewBox="0 0 132 132" width="132" height="132">
+        <circle cx="66" cy="66" r="56" fill="none" stroke="#222227" stroke-width="12"/>
+        <circle cx="66" cy="66" r="56" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"
+          stroke-dasharray="351.9" stroke-dashoffset="112" transform="rotate(-90 66 66)"/>
+        <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#d4ff6a"/><stop offset="1" stop-color="#7ad94a"/></linearGradient></defs>
+      </svg>
+      <div class="c"><div class="big num">640</div><div class="sm">kcal restantes</div></div>
+    </div>
+    <div class="macros">
+      <div class="m"><div class="t">Proteína<b class="num">142 / 180 g</b></div><div class="bar"><i style="width:79%;background:var(--p)"></i></div></div>
+      <div class="m"><div class="t">Hidratos<b class="num">118 / 190 g</b></div><div class="bar"><i style="width:62%;background:var(--c)"></i></div></div>
+      <div class="m"><div class="t">Gordura<b class="num">41 / 62 g</b></div><div class="bar"><i style="width:66%;background:var(--f)"></i></div></div>
+    </div>
+  </div>
+  <div class="input">Escreve o que comeste…<div class="plus">+</div></div>
+  <div class="sec">Costumas comer agora · Lanche</div>
+  <div class="chips">
+    <div class="chip">★ Skyr + banana<small>230 kcal · 24P</small></div>
+    <div class="chip">★ Tosta mista<small>310 kcal · 19P</small></div>
+    <div class="chip">↻ Lanche de ontem<small>280 kcal</small></div>
+  </div>
+  <div class="sec">Refeições</div>
+  <div class="card" style="padding:4px 16px">
+    <div class="meal"><div>Pequeno-almoço<small>Aveia, whey, morangos</small></div><span class="k num">520</span></div>
+    <div class="meal"><div>Almoço<small>Marmita frango/arroz · 1 de 4</small></div><span class="k num">690</span></div>
+    <div class="meal"><div>Lanche<small>—</small></div><span class="k" style="color:var(--acc)">+ Adicionar</span></div>
+  </div>
+</div>
+<div class="tabs"><div class="on"><span class="ico"></span>Hoje</div><div><span class="ico"></span>Registar</div><div><span class="ico"></span>Progresso</div><div><span class="ico"></span>Perfil</div></div>
+</div></div>
+
+<!-- REGISTAR -->
+<div class="wrap"><div class="label">2 · Escrita rápida</div>
+<div class="phone"><div class="island"></div>
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="screen">
+  <div class="hdr"><h2>Registar</h2><span>Jantar</span></div>
+  <div class="seg"><div class="on">Escrever</div><div>Favoritas</div><div>Pesquisar</div><div>Código</div></div>
+  <div class="typed">200g salmão, 250g batata doce, brócolos, 1 c. sopa azeite<span class="caret"></span></div>
+  <div class="sec">A app percebeu</div>
+  <div class="card" style="padding:2px 16px">
+    <div class="parsed"><div>Salmão grelhado<br><small>200 g</small></div><div class="dots num"><span><b>412</b> kcal</span>·<span style="color:var(--p)">40P</span></div></div>
+    <div class="parsed"><div>Batata doce cozida<br><small>250 g</small></div><div class="dots num"><span><b>215</b> kcal</span>·<span style="color:var(--c)">50H</span></div></div>
+    <div class="parsed"><div>Brócolos cozidos<br><small>1 porção · 100 g <span style="color:var(--acc)">(trocar)</span></small></div><div class="dots num"><span><b>35</b> kcal</span>·<span style="color:var(--p)">2P</span></div></div>
+    <div class="parsed" style="border:0"><div>Azeite<br><small>1 colher de sopa · 13 g</small></div><div class="dots num"><span><b>117</b> kcal</span>·<span style="color:var(--f)">13G</span></div></div>
+  </div>
+  <div class="tot num"><span>Total</span><span><b>779 kcal</b> · 44P · 54H · 39G</span></div>
+  <div class="btn">Adicionar ao jantar</div>
+  <div style="text-align:center;color:var(--mut);font-size:13px;margin-top:12px">☆ Guardar como favorita</div>
+</div>
+<div class="tabs"><div><span class="ico"></span>Hoje</div><div class="on"><span class="ico"></span>Registar</div><div><span class="ico"></span>Progresso</div><div><span class="ico"></span>Perfil</div></div>
+</div></div>
+
+<!-- O QUE COMO AGORA -->
+<div class="wrap"><div class="label">3 · O que como agora?</div>
+<div class="phone"><div class="island"></div>
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="screen">
+  <div class="hdr"><h2>Fechar o dia</h2><span>21:30</span></div>
+  <div class="card" style="display:flex;justify-content:space-around;text-align:center">
+    <div><div class="num" style="font-size:24px;font-weight:700">310</div><div style="font-size:11px;color:var(--mut)">kcal</div></div>
+    <div><div class="num" style="font-size:24px;font-weight:700;color:var(--p)">38g</div><div style="font-size:11px;color:var(--mut)">proteína</div></div>
+    <div><div class="num" style="font-size:24px;font-weight:700;color:var(--c)">22g</div><div style="font-size:11px;color:var(--mut)">hidratos</div></div>
+    <div><div class="num" style="font-size:24px;font-weight:700;color:var(--f)">6g</div><div style="font-size:11px;color:var(--mut)">gordura</div></div>
+  </div>
+  <div class="coach" style="margin-top:12px">
+    <div class="who">Coach</div>
+    <p>Falta-te sobretudo proteína. Uma destas opções fecha o dia quase na perfeição, sem passar das calorias.</p>
+  </div>
+  <div class="sec">Sugestões</div>
+  <div class="sug"><div>Skyr natural 300 g + mirtilos<small>290 kcal · 35P · 24H · 1G</small></div><div class="add">+</div></div>
+  <div class="sug"><div>★ Batido whey + leite magro<small>260 kcal · 38P · 18H · 4G</small></div><div class="add">+</div></div>
+  <div class="sug"><div>Atum ao natural + 2 tostas<small>300 kcal · 36P · 26H · 4G</small></div><div class="add">+</div></div>
+  <div class="sug"><div>Registo rápido<small>Só calorias e macros, sem alimentos</small></div><div class="add">⚡</div></div>
+</div>
+<div class="tabs"><div class="on"><span class="ico"></span>Hoje</div><div><span class="ico"></span>Registar</div><div><span class="ico"></span>Progresso</div><div><span class="ico"></span>Perfil</div></div>
+</div></div>
+
+<!-- PROGRESSO -->
+<div class="wrap"><div class="label">4 · Progresso e resumo semanal</div>
+<div class="phone"><div class="island"></div>
+<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+<div class="screen">
+  <div class="hdr"><h2>Progresso</h2><span>8 semanas</span></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div><div style="font-size:11px;color:var(--mut)">Peso (tendência)</div><div class="num" style="font-size:28px;font-weight:700;letter-spacing:-.03em">82,4 <span style="font-size:15px;color:var(--mut)">kg</span></div></div>
+      <div class="num" style="color:var(--p);font-size:14px">−4,1 kg</div>
+    </div>
+    <svg viewBox="0 0 300 90" width="100%" height="90" style="margin-top:6px">
+      <defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6f24a" stop-opacity=".35"/><stop offset="1" stop-color="#b6f24a" stop-opacity="0"/></linearGradient></defs>
+      <g fill="#55555d">
+        <circle cx="8" cy="14" r="2"/><circle cx="30" cy="20" r="2"/><circle cx="50" cy="12" r="2"/><circle cx="72" cy="26" r="2"/><circle cx="95" cy="30" r="2"/><circle cx="118" cy="24" r="2"/><circle cx="140" cy="38" r="2"/><circle cx="162" cy="44" r="2"/><circle cx="185" cy="40" r="2"/><circle cx="208" cy="55" r="2"/><circle cx="230" cy="58" r="2"/><circle cx="252" cy="52" r="2"/><circle cx="274" cy="66" r="2"/><circle cx="294" cy="70" r="2"/>
+      </g>
+      <path d="M4 16 C60 18,90 28,140 36 S240 56,296 68 L296 90 L4 90Z" fill="url(#a)"/>
+      <path d="M4 16 C60 18,90 28,140 36 S240 56,296 68" fill="none" stroke="#b6f24a" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="l">Cintura</div><div class="v num">91 cm</div><div class="d">−3,5 cm</div></div>
+    <div class="stat"><div class="l">Gasto real estimado</div><div class="v num">2 690</div><div class="d" style="color:var(--mut)">kcal / dia</div></div>
+  </div>
+  <div class="coach" style="margin-top:10px">
+    <div class="who">Resumo da semana</div>
+    <p>Média de <b class="num">2 060 kcal</b> e <b class="num">176 g</b> de proteína em 6 de 7 dias. Perdeste <b>0,6 kg</b>, mesmo no ritmo certo. Mantemos a meta.</p>
+    <div class="week">
+      <div><i style="height:44px;background:var(--acc)"></i>S</div><div><i style="height:48px;background:var(--acc)"></i>T</div><div><i style="height:40px;background:var(--acc)"></i>Q</div><div><i style="height:46px;background:var(--acc)"></i>Q</div><div><i style="height:42px;background:var(--acc)"></i>S</div><div><i style="height:60px;background:#7ad94a"></i>S</div><div><i style="height:30px"></i>D</div>
+    </div>
+  </div>
+</div>
+<div class="tabs"><div><span class="ico"></span>Hoje</div><div><span class="ico"></span>Registar</div><div class="on"><span class="ico"></span>Progresso</div><div><span class="ico"></span>Perfil</div></div>
+</div></div>
+
+</div>
+<p class="note">Os números são exemplos. Fica a faltar o ecrã de Perfil e a configuração inicial (peso, altura, género, idade, atividade), que vou desenhar no mesmo estilo.</p>
+</body>
+</html>

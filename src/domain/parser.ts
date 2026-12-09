@@ -171,7 +171,7 @@ export function parsePart(raw: string, foods: Food[] = FOODS): ParsedItem | null
 
 export function parseLine(text: string, foods: Food[] = FOODS): ParsedItem[] {
   return text
-    .split(/(?<!\d),|,(?!\d)|[;\n+]+|\s+e\s+/i)
+    .split(/(?<!\d),|,(?!\d)|[;\n+()[\]]+|\s+e\s+/i)
     .map((p) => parsePart(p, foods))
     .filter((x): x is ParsedItem => x !== null);
 }

@@ -87,3 +87,11 @@ describe('food data sanity', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('parentheses', () => {
+  it('treats text inside parentheses as its own item', () => {
+    const r = parseLine('300 gramas batata cozida + 150 gramas frango grelhado (10 gramas de azeite) + brócolos e cenoura');
+    expect(r.map((x) => x.food?.name)).toEqual(['Batata cozida', 'Peito de frango grelhado', 'Azeite', 'Brócolos cozidos', 'Cenoura']);
+    expect(r[2].grams).toBe(10);
+  });
+});
